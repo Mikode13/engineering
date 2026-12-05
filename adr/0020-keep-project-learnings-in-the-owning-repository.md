@@ -1,6 +1,6 @@
 # ADR 0020: Keep project learnings in the owning repository
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-10-11
 - Domains: Shared
 - Applies to: All active MiKode project repositories, product design repositories and the central learnings
@@ -60,8 +60,9 @@ its decisions in `docs/decisions.md`.
 - **The central `learnings/` keeps what crosses products:** what applies to several
   products or to the organization, such as the automated review pilot. A learning that
   turns out to apply more widely moves one level up, and the level it left links to it.
-- **Adoption.** An existing Lesson section moves to `docs/learnings.md` the next time a pull
-  request changes that repository's `docs/decisions.md`. Until then it is tolerated.
+- **Adoption.** Each repository moves its existing Lesson sections to `docs/learnings.md`
+  in a pull request of its own that changes only documentation, so the move is not mixed
+  into unrelated work. Until then they are tolerated.
 
 ## Alternatives considered
 
@@ -93,8 +94,8 @@ the central folder needs topics because it covers many projects.
 
 ### Negative
 
-- The 64 existing Lesson sections in five repositories have to move, one repository at a
-  time, when each next changes its decision log.
+- The 64 existing Lesson sections in five repositories have to move, in one
+  documentation-only pull request per repository.
 - Each learning needs a judgement on its level: one repository, one product or the
   organization.
 - A learning moved to the central folder and not linked from the project can end up

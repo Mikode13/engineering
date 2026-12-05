@@ -1,6 +1,6 @@
 # Documentation standard
 
-- Status: Draft
+- Status: Active
 - Last reviewed: 2026-12-05
 - Related ADRs:
   [ADR 0012: Use repository-owned documentation with central governance](../adr/0012-use-repository-owned-documentation-with-central-governance.md),
@@ -185,9 +185,8 @@ Repositories MUST add `docs/decisions.md` only when they have a significant
 project-specific decision to record, and `docs/learnings.md` only when they have a
 learning to record. Adoption MUST NOT create empty documentation files or directories.
 
-An existing **Lesson** section in a decision log MUST move to `docs/learnings.md` when a
-pull request next changes that repository's `docs/decisions.md`. Until then it is
-tolerated.
+Each repository MUST move its existing **Lesson** sections to `docs/learnings.md` in a pull
+request of its own that changes only documentation. Until then they are tolerated.
 
 After every active repository has migrated, applicable repository validation and review
 MUST block a missing or materially contradictory architecture document. Rollout work MUST
