@@ -1,4 +1,4 @@
-# ADR 0020: Group releasable changes on integration branches
+# ADR 0021: Group releasable changes on integration branches
 
 - Status: Proposed
 - Date: 2026-12-05
@@ -23,9 +23,10 @@ Two constraints shape any answer:
 
 - The [AI review](../standards/automated-pull-request-review.md) reads its provider
   credential from an environment limited to the default branch, through
-  `pull_request_target`. That event runs in the context of the pull request's base branch,
-  so a pull request whose base is not `main` cannot receive the AI review without widening
-  where the credential is readable.
+  `pull_request_target`. GitHub takes that workflow from the default branch and evaluates
+  environment rules for it against the default branch, whatever the pull request's base, so
+  a pull request into another branch can receive the review without widening where the
+  credential is readable.
 - semantic-release reads only the squash commit on `main`. Release intent, including every
   `BREAKING CHANGE` explanation, must be in that one commit.
 
@@ -50,9 +51,15 @@ An integration branch:
 - is deleted once merged, so it never becomes a long-lived development branch.
 
 CI runs on pull requests to any base, so each pull request into an integration branch is
-validated before it merges. CI needs no secret, so this widens nothing. The AI review stays
-limited to pull requests targeting `main`: it reviews the whole integration branch once, in
-its pull request to `main`, and its findings block that merge as they block any other.
+validated before it merges. CI needs no secret, so this widens nothing.
+
+The AI review runs on every non-draft pull request into an integration branch as well, so
+each change is reviewed in its own small diff. Its workflow still runs from the default
+branch through `pull_request_target`, so the credential boundary does not change. Because
+integration branches use ordinary branch names, no ruleset can require the review on them:
+the maintainer does not merge a pull request into an integration branch while it has
+blocking findings. The pull request to `main` is reviewed again as a whole, and its
+findings block that merge as they block any other.
 
 Releases still happen only from `main`. Nothing in the release workflow changes.
 
@@ -82,12 +89,20 @@ Titling intermediate pull requests `chore` or `refactor` would avoid releases, b
 misdescribes the change and loses the release intent semantic-release relies on. It was
 rejected.
 
+### Review only the pull request to `main`
+
+The AI review would see the grouped changes once, in the final pull request. It was rejected
+because one large diff hides each change's intent, and a file over the review's size limit
+leaves the review incomplete; reviewing each pull request into the integration branch keeps
+every diff small.
+
 ### A distinct `integration/<description>` branch name
 
 A dedicated prefix would make integration branches recognizable and easy to target in
-workflow filters and rulesets. It was not selected because it needs a change to the branch
-lint of `@mikode13/git-hooks`, and running CI on every base removes the need for a filter.
-It stays available if integration branches need protection rules of their own.
+workflow filters and rulesets, so a ruleset could require the AI review on them. It was not
+selected because it needs a change to the branch lint of `@mikode13/git-hooks`, and running
+CI and the review on every base removes the need for a filter. It stays available if
+integration branches need protection rules of their own.
 
 ## Consequences
 
@@ -95,18 +110,21 @@ It stays available if integration branches need protection rules of their own.
 
 - Work that spans several pull requests ships as one release and one version change.
 - Changes that must be validated together are measured together before reaching `main`.
-- Every pull request is still small, titled and validated by CI.
+- Every pull request is still small, titled, validated by CI and reviewed by the AI review.
 - The release workflow, the credential boundary and the branch lint stay as they are.
 
 ### Negative
 
-- The AI review sees the grouped changes only once, as one larger diff, after they were
-  merged into the integration branch.
+- The AI review runs twice over the same changes: once per pull request into the
+  integration branch and once over the whole set in the pull request to `main`.
+- On an integration branch the review's findings block a merge only by the maintainer's
+  discipline, since no ruleset can name those branches.
 - The author of the final pull request must gather every breaking explanation and every
   issue to close; a missing one is lost from the release notes or leaves an issue open.
 - Merges from `main` into a long-running integration branch add conflicts and merge commits,
   which the final squash removes from `main`.
-- CI runs on pull requests to every base, including ones that did not need it.
+- CI and the AI review run on pull requests to every base, including ones that did not need
+  them.
 
 ## Related standards
 
@@ -115,8 +133,11 @@ It stays available if integration branches need protection rules of their own.
 - [Continuous integration standard](../standards/continuous-integration.md), whose rule on
   running CI for pull requests to the default branch extends to every base.
 - [Automated pull request review standard](../standards/automated-pull-request-review.md),
-  unchanged.
+  whose rule on reviewing pull requests to the default branch extends to every base.
 
 ## References
 
+- [GitHub: Actions `pull_request_target` and environment branch protections changes](https://github.blog/changelog/2025-11-07-actions-pull_request_target-and-environment-branch-protections-changes/),
+  researched on 2026-12-05: since 2025-12-08, environment rules for `pull_request_target`
+  evaluate against the default branch.
 - [GitHub: Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
