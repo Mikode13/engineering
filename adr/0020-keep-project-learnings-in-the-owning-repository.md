@@ -3,7 +3,7 @@
 - Status: Proposed
 - Date: 2026-10-11
 - Domains: Shared
-- Applies to: All active MiKode project repositories and the central learnings
+- Applies to: All active MiKode project repositories, product design repositories and the central learnings
 
 ## Context
 
@@ -52,9 +52,14 @@ its decisions in `docs/decisions.md`.
 - **Lessons leave the decision log.** A `docs/decisions.md` entry no longer has a Lesson
   section. What a decision taught goes to `docs/learnings.md`, and the entry links to it.
   A learning that led to a decision links to that entry instead of repeating it.
-- **The central `learnings/` keeps what crosses projects:** what applies to several
-  projects or to the organization, such as the automated review pilot. A project learning
-  that turns out to apply more widely is moved there, and the project links to it.
+- **A product's repository keeps what crosses that product's repositories.** When one
+  product spans several repositories and has a repository for its design, what its work
+  taught across those repositories lives in that repository's `docs/learnings.md`. For
+  example, `Mikode13/harness-docs` keeps the learnings of Uróboros that cross the harness,
+  the CLI, the API and the mobile app.
+- **The central `learnings/` keeps what crosses products:** what applies to several
+  products or to the organization, such as the automated review pilot. A learning that
+  turns out to apply more widely moves one level up, and the level it left links to it.
 - **Adoption.** An existing Lesson section moves to `docs/learnings.md` the next time a pull
   request changes that repository's `docs/decisions.md`. Until then it is tolerated.
 
@@ -83,13 +88,14 @@ the central folder needs topics because it covers many projects.
 - What a project learns travels with its code and its version, where its agents and
   reviewers read it.
 - `docs/decisions.md` holds only decisions.
-- A project learning that applies widely moves to the central folder without rewriting,
-  because both use one format.
+- A learning that applies more widely moves one level up without rewriting, because every
+  level uses one format.
 
 ### Negative
 
 - The 64 existing Lesson sections in five repositories have to move, one repository at a
   time, when each next changes its decision log.
-- Each learning needs a judgement on whether it is local or crosses projects.
+- Each learning needs a judgement on its level: one repository, one product or the
+  organization.
 - A learning moved to the central folder and not linked from the project can end up
   duplicated.

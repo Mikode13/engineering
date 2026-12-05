@@ -1,7 +1,7 @@
 # Documentation standard
 
 - Status: Draft
-- Last reviewed: 2026-10-11
+- Last reviewed: 2026-12-05
 - Related ADRs:
   [ADR 0012: Use repository-owned documentation with central governance](../adr/0012-use-repository-owned-documentation-with-central-governance.md),
   [ADR 0018: Require project-owned architecture documentation](../adr/0018-require-project-owned-architecture-documentation.md),
@@ -32,8 +32,9 @@ Documentation MUST have one authoritative owner:
 | Effective licensing terms                                                     | The owning project's root `LICENSE`          |
 | Significant project-specific decisions                                        | The owning project's `docs/decisions.md`     |
 | What a project's own work taught it, with its evidence                        | The owning project's `docs/learnings.md`     |
+| What a product's work taught across its repositories, with its evidence       | The product repository's `docs/learnings.md` |
 | Cross-project decisions, standards, handbook guidance, and reusable templates | `Mikode13/engineering`                       |
-| What MiKode work taught us across projects, with its evidence                 | `Mikode13/engineering` `learnings/`          |
+| What MiKode work taught us across products, with its evidence                 | `Mikode13/engineering` `learnings/`          |
 | Supported organization profile and community health defaults                  | `Mikode13/.github`                           |
 
 Other documents SHOULD link to the authoritative source instead of copying its complete
@@ -145,9 +146,14 @@ theme, and each MUST state:
 - where it is enforced now, when it is enforced anywhere.
 
 A learning that led to a decision MUST link to its `docs/decisions.md` entry instead of
-repeating it. A learning that applies across projects or to the organization belongs in
-the central `learnings/`. When a project learning turns out to apply more widely, it moves
-there, and the project links to it.
+repeating it.
+
+A product that spans several repositories MAY have a repository for its design, such as
+`Mikode13/harness-docs` for Uróboros. What that product's work taught across its
+repositories belongs in that repository's `docs/learnings.md`. A learning that applies to
+several products or to the organization belongs in the central `learnings/`. When a
+learning turns out to apply more widely, it moves one level up, and the level it left
+links to it.
 
 The file MUST use plain Markdown, and MUST NOT require tool-specific metadata or front
 matter.
