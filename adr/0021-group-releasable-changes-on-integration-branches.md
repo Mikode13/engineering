@@ -1,6 +1,6 @@
 # ADR 0021: Group releasable changes on integration branches
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Domains: Shared, Delivery
 - Applies to: MiKode repositories hosted on GitHub that release from `main`
@@ -136,12 +136,9 @@ maintainer's discipline. It was rejected.
 
 ## Related standards
 
-- [Git workflow standard](../standards/git-workflow.md), to be updated once this decision is
-  accepted.
-- [Continuous integration standard](../standards/continuous-integration.md), whose rule on
-  running CI for pull requests to the default branch extends to every base.
-- [Automated pull request review standard](../standards/automated-pull-request-review.md),
-  whose rule on reviewing pull requests to the default branch extends to every base.
+- [Git workflow standard](../standards/git-workflow.md)
+- [Continuous integration standard](../standards/continuous-integration.md)
+- [Automated pull request review standard](../standards/automated-pull-request-review.md)
 
 ## References
 
