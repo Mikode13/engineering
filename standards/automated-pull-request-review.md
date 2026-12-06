@@ -146,10 +146,9 @@ GitHub reports a job skipped by its condition as successful, and a skipped requi
 does not prevent a merge. The job that reports `AI Review / required` MUST therefore run
 for every non-draft pull request targeting the default branch or an integration branch, and
 MUST fail whenever it cannot publish a completed review for the current head commit: when
-analysis failed, was
-cancelled, or was skipped, when the trusted reviewer implementation is unavailable, and
-when the pull request comes from a fork that cannot receive the provider credential. Only a
-draft pull request MAY skip it.
+analysis failed, was cancelled, or was skipped, when the trusted reviewer implementation is
+unavailable, and when the pull request comes from a fork that cannot receive the provider
+credential. Only a draft pull request MAY skip it.
 
 A workflow that a ruleset requires runs only for the default activity types, so marking a
 draft ready does not start it again, and re-running a run repeats the event that started it.
