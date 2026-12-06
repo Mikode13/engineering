@@ -38,9 +38,11 @@ still goes straight to `main`.
 
 An integration branch:
 
-- starts from `main` and is named like any topic branch, `<type>/<description>`, where the
-  type is the most significant of the changes it will carry, so the branch lint does not
-  change;
+- starts from `main` and is named `<type>/<description>-integration`, for example
+  `feat/uroboros-integration`, where the type is the most significant of the changes it will
+  carry. The name is a valid topic branch, so the branch lint of `@mikode13/git-hooks` does not
+  change, and its `-integration` suffix lets a ruleset name every integration branch with the
+  pattern `*/*-integration`;
 - receives its pull requests, each with a Conventional Commit title, through squash merges;
 - takes later changes from `main` by merging `main` into it, never by rewriting its published
   history;
@@ -55,11 +57,12 @@ validated before it merges. CI needs no secret, so this widens nothing.
 
 The AI review runs on every non-draft pull request into an integration branch as well, so
 each change is reviewed in its own small diff. Its workflow still runs from the default
-branch through `pull_request_target`, so the credential boundary does not change. Because
-integration branches use ordinary branch names, no ruleset can require the review on them:
-the maintainer does not merge a pull request into an integration branch while it has
-blocking findings. The pull request to `main` is reviewed again as a whole, and its
-findings block that merge as they block any other.
+branch through `pull_request_target`, so the credential boundary does not change. A ruleset
+targeting `*/*-integration` protects integration branches as the default branch is protected:
+it requires a pull request, allows only squash merges, blocks force pushes and requires the CI
+check and `AI Review / required`, so blocking findings block a merge into an integration
+branch too. The pull request to `main` is reviewed again as a whole, and its findings block
+that merge as they block any other.
 
 Releases still happen only from `main`. Nothing in the release workflow changes.
 
@@ -96,13 +99,17 @@ because one large diff hides each change's intent, and a file over the review's 
 leaves the review incomplete; reviewing each pull request into the integration branch keeps
 every diff small.
 
-### A distinct `integration/<description>` branch name
+### An `integration/<description>` prefix
 
-A dedicated prefix would make integration branches recognizable and easy to target in
-workflow filters and rulesets, so a ruleset could require the AI review on them. It was not
-selected because it needs a change to the branch lint of `@mikode13/git-hooks`, and running
-CI and the review on every base removes the need for a filter. It stays available if
-integration branches need protection rules of their own.
+A prefix would name integration branches as clearly as the suffix, but `integration` is not a
+change type, so the branch lint of `@mikode13/git-hooks` would need an exception. The suffix
+gives rulesets the same pattern with no change to the lint. It was rejected.
+
+### Ordinary branch names with no marker
+
+Naming integration branches like any topic branch would need nothing new, but no ruleset could
+tell them apart, so whether a blocking finding blocks a merge into one would depend on the
+maintainer's discipline. It was rejected.
 
 ## Consequences
 
@@ -112,13 +119,14 @@ integration branches need protection rules of their own.
 - Changes that must be validated together are measured together before reaching `main`.
 - Every pull request is still small, titled, validated by CI and reviewed by the AI review.
 - The release workflow, the credential boundary and the branch lint stay as they are.
+- Merges into an integration branch are blocked by the same checks as merges into `main`.
 
 ### Negative
 
 - The AI review runs twice over the same changes: once per pull request into the
   integration branch and once over the whole set in the pull request to `main`.
-- On an integration branch the review's findings block a merge only by the maintainer's
-  discipline, since no ruleset can name those branches.
+- Each repository needs one more ruleset, for `*/*-integration`, and a topic branch whose
+  description happens to end in `-integration` is protected as an integration branch.
 - The author of the final pull request must gather every breaking explanation and every
   issue to close; a missing one is lost from the release notes or leaves an issue open.
 - Merges from `main` into a long-running integration branch add conflicts and merge commits,
