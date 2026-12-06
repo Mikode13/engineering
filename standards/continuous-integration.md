@@ -1,12 +1,13 @@
 # Continuous integration standard
 
 - Status: Active
-- Last reviewed: 2026-09-08
+- Last reviewed: 2026-12-06
 - Related ADRs:
   [ADR 0010: Use GitHub Actions with centralized reusable CI workflows](../adr/0010-use-github-actions-with-centralized-reusable-ci-workflows.md),
   [ADR 0013: Keep external validations manual by default](../adr/0013-keep-external-validations-manual-by-default.md),
-  [ADR 0015: Compose CI by capability](../adr/0015-compose-ci-by-capability.md), and
-  [ADR 0017: Use AI as a required pull request reviewer](../adr/0017-use-ai-as-a-required-pull-request-reviewer.md)
+  [ADR 0015: Compose CI by capability](../adr/0015-compose-ci-by-capability.md),
+  [ADR 0017: Use AI as a required pull request reviewer](../adr/0017-use-ai-as-a-required-pull-request-reviewer.md),
+  and [ADR 0021: Group releasable changes on integration branches](../adr/0021-group-releasable-changes-on-integration-branches.md)
 
 ## Scope
 
@@ -29,11 +30,13 @@ MiKode repositories MUST:
    its human-readable release.
 4. Pin every referenced action to a full commit SHA and declare the minimum required
    `GITHUB_TOKEN` permissions.
-5. Run CI for every pull request targeting the default branch and for every commit pushed
-   to the default branch.
+5. Run CI for every pull request, whatever its base, so that pull requests into an
+   [integration branch](git-workflow.md#integration-branches) are validated too, and for
+   every commit pushed to the default branch.
 6. Produce one stable aggregate status check named `CI / required`.
 7. Configure the organization ruleset to require `CI / required` and require the pull
-   request branch to be up to date before merging.
+   request branch to be up to date before merging, on the default branch and on the
+   branches matching `*/*-integration`.
 8. Use a per-pull-request concurrency group with cancellation enabled so a new commit
    cancels superseded runs for that pull request.
 9. Enable every CI capability that applies to the repository. A preset MAY select a common
