@@ -45,7 +45,9 @@ An integration branch:
   pattern `*/*-integration`;
 - receives its pull requests, each with a Conventional Commit title, through squash merges;
 - takes later changes from `main` by merging `main` into it, never by rewriting its published
-  history;
+  history. A maintainer pushes that merge directly: its rulesets give repository and
+  organization administrators an `always` bypass, and do not require linear history, since a
+  merge commit is what keeps the branch's history intact;
 - reaches `main` through one pull request, squash-merged as usual. Its title carries the
   release type of the whole set, with `!` when any change is breaking, and its body carries
   every `BREAKING CHANGE` explanation and a `Closes` line for every issue the set closes,
@@ -122,6 +124,10 @@ maintainer's discipline. It was rejected.
 - Merges into an integration branch are blocked by the same checks as merges into `main`.
 
 ### Negative
+
+- The administrators' bypass that pushes the merge of `main` lets them push anything else to
+  an integration branch too, unreviewed; using it only for that merge is the maintainer's
+  discipline.
 
 - The AI review runs twice over the same changes: once per pull request into the
   integration branch and once over the whole set in the pull request to `main`.

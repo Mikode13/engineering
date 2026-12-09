@@ -192,7 +192,9 @@ decides. An integration branch:
    `feat/uroboros-integration`, where the type is the most significant of the changes it
    carries;
 2. receives its pull requests, each titled as rule 3 requires, through squash merges;
-3. takes later changes from the default branch by merging the default branch into it;
+3. takes later changes from the default branch by merging the default branch into it, pushed
+   directly by a maintainer through the bypass the integration rulesets grant, and never
+   pushes anything else through that bypass;
 4. reaches the default branch through one pull request whose title carries the release type of
    the whole set, with `!` when any change is breaking, and whose body carries every
    `BREAKING CHANGE` explanation and a `Closes` line for every issue the set closes, since a
@@ -216,6 +218,12 @@ GitHub repositories MUST:
 6. Require the aggregate `CI / required` status check from the
    [Continuous integration standard](continuous-integration.md).
 7. Block force pushes to the default branch and to integration branches.
+
+The rulesets for `*/*-integration` are separate from those for the default branch. They
+require a pull request, squash merges and `CI / required`, and block force pushes, but they
+do not require linear history or restrict deletion, so a maintainer can push a merge of the
+default branch and delete the branch once it is merged. They grant an `always` bypass to
+repository and organization administrators only.
 
 CI MUST pass the pull request title to `mikode-git-hooks lint-title` and the pull request
 source branch to `mikode-git-hooks lint-branch`. CI MUST also run the source-code
