@@ -1,9 +1,10 @@
 # Automated pull request review standard
 
 - Status: Active
-- Last reviewed: 2026-09-16
+- Last reviewed: 2026-12-06
 - Related ADRs:
-  [ADR 0017: Use AI as a required pull request reviewer](../adr/0017-use-ai-as-a-required-pull-request-reviewer.md)
+  [ADR 0017: Use AI as a required pull request reviewer](../adr/0017-use-ai-as-a-required-pull-request-reviewer.md),
+  [ADR 0021: Group releasable changes on integration branches](../adr/0021-group-releasable-changes-on-integration-branches.md)
 
 ## Scope
 
@@ -16,7 +17,8 @@ human review. It does not replace any of them.
 
 ## Review contract
 
-Every non-draft pull request targeting the default branch MUST receive one automated AI
+Every non-draft pull request targeting the default branch or an
+[integration branch](git-workflow.md#integration-branches) MUST receive one automated AI
 review for its exact current head commit before it can merge. A new commit invalidates the
 previous result and MUST trigger a new review; superseded executions SHOULD be cancelled.
 
@@ -142,11 +144,11 @@ to the reusable workflow changes no ruleset.
 
 GitHub reports a job skipped by its condition as successful, and a skipped required check
 does not prevent a merge. The job that reports `AI Review / required` MUST therefore run
-for every non-draft pull request targeting the default branch, and MUST fail whenever it
-cannot publish a completed review for the current head commit: when analysis failed, was
-cancelled, or was skipped, when the trusted reviewer implementation is unavailable, and
-when the pull request comes from a fork that cannot receive the provider credential. Only a
-draft pull request MAY skip it.
+for every non-draft pull request targeting the default branch or an integration branch, and
+MUST fail whenever it cannot publish a completed review for the current head commit: when
+analysis failed, was cancelled, or was skipped, when the trusted reviewer implementation is
+unavailable, and when the pull request comes from a fork that cannot receive the provider
+credential. Only a draft pull request MAY skip it.
 
 A workflow that a ruleset requires runs only for the default activity types, so marking a
 draft ready does not start it again, and re-running a run repeats the event that started it.
@@ -160,7 +162,8 @@ workflow MUST NOT use `cancel-in-progress`, which GitHub advises against for req
 workflows, so a superseded run has to stop itself.
 
 The check MUST be required through an organization ruleset dedicated to the review, whose
-target lists only repositories that run the reviewer. It MUST NOT be added to a ruleset
+target lists only repositories that run the reviewer, and whose branch target is the default
+branch and the branches matching `*/*-integration`. It MUST NOT be added to a ruleset
 that also targets repositories without the reviewer, such as the one that requires
 `CI / required`, because a check that nothing reports blocks every pull request there. The
 ruleset MUST NOT require the check for a repository until that repository has produced a

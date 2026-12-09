@@ -1,10 +1,11 @@
 # Git workflow standard
 
 - Status: Active
-- Last reviewed: 2026-08-23
+- Last reviewed: 2026-12-06
 - Related ADRs:
   [ADR 0008: Use Conventional Commits and squash merges with shared Git hooks](../adr/0008-use-conventional-commits-and-squash-merges.md),
-  [ADR 0010: Use GitHub Actions with centralized reusable CI workflows](../adr/0010-use-github-actions-with-centralized-reusable-ci-workflows.md)
+  [ADR 0010: Use GitHub Actions with centralized reusable CI workflows](../adr/0010-use-github-actions-with-centralized-reusable-ci-workflows.md),
+  [ADR 0021: Group releasable changes on integration branches](../adr/0021-group-releasable-changes-on-integration-branches.md)
 
 ## Scope
 
@@ -30,8 +31,8 @@ Projects adopting this standard MUST:
 5. Use `feat` for a consumer-visible feature, `fix` for a consumer-visible bug fix, and
    `!` or a `BREAKING CHANGE` footer when a change breaks compatibility. Other allowed
    types do not imply a semantic-version increase by themselves.
-6. Protect the default branch, require changes to arrive through a pull request, and
-   require the relevant CI status checks before merging.
+6. Protect the default branch and every integration branch, require changes to arrive
+   through a pull request, and require the relevant CI status checks before merging.
 7. Allow only squash merging and configure the pull request title as the squash commit
    title. The resulting commit on the default branch MUST therefore be a valid
    Conventional Commit.
@@ -50,6 +51,8 @@ Projects adopting this standard MUST:
     the documentation exception instead of inventing these capabilities.
 13. Repeat required checks in CI and validate every pull request title before allowing a
     merge. A local hook is feedback, not an enforcement boundary.
+14. Follow [Integration branches](#integration-branches) when pull requests must ship in one
+    release, or can only be validated together.
 
 Projects MUST NOT:
 
@@ -57,7 +60,9 @@ Projects MUST NOT:
 - add a `commit-msg` hook while intermediate messages remain explicitly free;
 - rewrite or squash branch history automatically from `pre-push`;
 - treat a successful local hook as a substitute for CI; or
-- enable merge commits or rebase merges into the protected default branch.
+- enable merge commits or rebase merges into the protected default branch;
+- rewrite the published history of an integration branch; or
+- use an integration branch for a change that can reach the default branch alone.
 
 ## Commit and pull request format
 
@@ -176,6 +181,29 @@ Copy [`pre-push-docs.template`](../templates/husky/pre-push-docs.template) to
 pnpm run docs:check
 ```
 
+## Integration branches
+
+Each pull request squash-merged into `main` is one release. Pull requests that must ship in
+one release, or that can only be validated together, are grouped on an integration branch
+instead, as [ADR 0021](../adr/0021-group-releasable-changes-on-integration-branches.md)
+decides. An integration branch:
+
+1. starts from the default branch and is named `<type>/<description>-integration`, for example
+   `feat/uroboros-integration`, where the type is the most significant of the changes it
+   carries;
+2. receives its pull requests, each titled as rule 3 requires, through squash merges;
+3. takes later changes from the default branch by merging the default branch into it, pushed
+   directly by a maintainer through the bypass the integration rulesets grant, and never
+   pushes anything else through that bypass;
+4. reaches the default branch through one pull request whose title carries the release type of
+   the whole set, with `!` when any change is breaking, and whose body carries every
+   `BREAKING CHANGE` explanation and a `Closes` line for every issue the set closes, since a
+   merge into another branch closes none; and
+5. is deleted once merged.
+
+The `-integration` suffix is how rulesets recognize these branches, so a topic branch MUST NOT
+end its description in `-integration` unless it is one.
+
 ## Required repository and CI configuration
 
 GitHub repositories MUST:
@@ -184,11 +212,18 @@ GitHub repositories MUST:
 2. Disable merge commits and rebase merging.
 3. Use the pull request title as the default squash commit title and the pull request body
    as the default squash commit message.
-4. Protect the default branch with a ruleset that requires a pull request.
+4. Protect the default branch and the branches matching `*/*-integration` with a ruleset
+   that requires a pull request.
 5. Require the squash merge type.
 6. Require the aggregate `CI / required` status check from the
    [Continuous integration standard](continuous-integration.md).
-7. Block force pushes to the default branch.
+7. Block force pushes to the default branch and to integration branches.
+
+The rulesets for `*/*-integration` are separate from those for the default branch. They
+require a pull request, squash merges and `CI / required`, and block force pushes, but they
+do not require linear history or restrict deletion, so a maintainer can push a merge of the
+default branch and delete the branch once it is merged. They grant an `always` bypass to
+repository and organization administrators only.
 
 CI MUST pass the pull request title to `mikode-git-hooks lint-title` and the pull request
 source branch to `mikode-git-hooks lint-branch`. CI MUST also run the source-code
