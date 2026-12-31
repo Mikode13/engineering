@@ -1,9 +1,10 @@
 # Agent context and skill routing standard
 
 - Status: Active
-- Last reviewed: 2026-09-20
+- Last reviewed: 2026-12-31
 - Related ADRs:
-  [ADR 0019: Use progressive context and shared skill routing](../adr/0019-use-progressive-context-and-shared-skill-routing.md)
+  [ADR 0019: Use progressive context and shared skill routing](../adr/0019-use-progressive-context-and-shared-skill-routing.md),
+  [ADR 0022: Give each repository a review guide](../adr/0022-give-each-repository-a-review-guide.md)
 
 ## Scope
 
@@ -21,7 +22,11 @@ host must document and verify how it loads the canonical entry instruction.
 | Cross-project context policy and canonical entry instruction                   | `Mikode13/engineering`                 |
 | Skill descriptions, routing logic, workflow instructions, and routing examples | `Mikode13/skills`                      |
 | Local purpose, constraints, risks, commands, and conditional navigation        | The project's `AGENTS.md`              |
+| What is particular to reviewing the project's changes                          | The project's `REVIEW.md`              |
 | Host setup and deployment instructions                                         | The repository owning that integration |
+
+`REVIEW.md` is loaded for a review and not for other tasks. `AGENTS.md` MAY link to it, but MUST NOT
+repeat it.
 
 Shared routing tables and domain workflows MUST NOT be copied into each project. Projects
 MUST retain their applicable local instructions; a shared hook is not a replacement for

@@ -9,9 +9,7 @@ placeholder, verify the result, and copy the completed file into the target repo
 - [architecture.template.md](architecture.template.md) — starting file for a project's
   required `docs/architecture.md` current-state description.
 - [REVIEW.template.md](REVIEW.template.md) — starting file for a repository's `REVIEW.md`, the
-  guide for reviewing its changes. Proposed by
-  [ADR 0022](../adr/0022-give-each-repository-a-review-guide.md) and not required until it is
-  accepted.
+  required guide for reviewing its changes.
 - [LICENSE.template](LICENSE.template) — MIT License text with the Commons Clause License
   Condition v1.0.
 - [Husky hook templates](husky/README.md) — shared pre-push hooks for source-code and
@@ -51,7 +49,8 @@ placeholder:
   a row for `docs/decisions.md` when the repository has one.
 - Every instructional placeholder — current information about this repository.
 
-Keep it short. Do not copy rules from `AGENTS.md` or from the
+Keep it short, and follow the [documentation standard](../standards/documentation.md) for what
+it holds. Do not copy rules from `AGENTS.md` or from the
 [review standard](../standards/automated-pull-request-review.md), and do not use it to lower a
 severity or to leave files out of the review.
 

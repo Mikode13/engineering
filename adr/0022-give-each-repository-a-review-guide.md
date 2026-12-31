@@ -1,6 +1,6 @@
 # ADR 0022: Give each repository a review guide
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-31
 - Domains: Shared, Delivery
 - Applies to: MiKode repositories hosted on GitHub
@@ -66,13 +66,13 @@ the reviewer still receives. Severities, outcomes and publication stay in the
 
 ### Adoption
 
-Each repository adds its completed `REVIEW.md` in a pull request of its own. Until every
-repository has one, a review without it reads the three documents above and says in its summary
-that the file is missing, which does not hold the merge.
+A repository adopts this all at once, when it moves its pinned reviewer to a revision that
+requires the file. From that revision on, a missing `REVIEW.md` is missing required context and
+makes the review `incomplete`. No revision only warns about it.
 
-After that, a missing `REVIEW.md` is missing required context and makes the review `incomplete`.
-The pull request that adds the file to a new repository is the exception: it is reviewed as
-during adoption, because the trusted revision cannot have the file yet.
+The pull request that moves the pins also adds the completed `REVIEW.md`. It is reviewed by the
+revision it replaces, because the caller runs from the default branch, and the next review finds
+both in place. A repository that adds the reviewer for the first time does the same.
 
 ## Alternatives considered
 
@@ -91,6 +91,12 @@ documents that a change does not need and misses those outside the list.
 
 The reviewer could find the documents by itself. Nothing would then say which ones a change
 needed, so a review that missed an important one would still count as complete.
+
+### Warn about a missing file while repositories adopt it
+
+A period in which a missing file is only reported lets a repository move its pins first and
+write the guide later. Nothing would make it finish. The pin already lets each repository choose
+when it adopts, so the period adds a state to maintain and no freedom.
 
 ### Make the file optional
 
@@ -114,12 +120,11 @@ could tell a repository with nothing to add from one that forgot. A short file s
   finds a document that was needed and not read, not one the reviewer judged unnecessary.
 - A repository can weaken its own reviews with a poor guide. Its changes go through a review, but
   that review follows the previous version.
-- The reviewer, the review skill and every repository have to change before the file can be
-  required.
+- A repository cannot move to a later reviewer, even for an unrelated fix, without writing its
+  guide.
+- The reviewer and the review skill have to change before any repository can adopt it.
 
 ## Related standards
-
-These change when this decision is accepted:
 
 - [Automated pull request review standard](../standards/automated-pull-request-review.md)
 - [Documentation standard](../standards/documentation.md)
