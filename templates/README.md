@@ -8,6 +8,8 @@ placeholder, verify the result, and copy the completed file into the target repo
 - [ADR.template.md](ADR.template.md) — starting file for a new Architecture Decision Record.
 - [architecture.template.md](architecture.template.md) — starting file for a project's
   required `docs/architecture.md` current-state description.
+- [REVIEW.template.md](REVIEW.template.md) — starting file for a repository's `REVIEW.md`, the
+  required guide for reviewing its changes.
 - [LICENSE.template](LICENSE.template) — MIT License text with the Commons Clause License
   Condition v1.0.
 - [Husky hook templates](husky/README.md) — shared pre-push hooks for source-code and
@@ -35,6 +37,22 @@ Replace the guidance sentences in each section with real content, keep the statu
 `Proposed` until the decision is confirmed, and add the new ADR to the
 [ADR index](../adr/README.md). The template and ADR index define the authoring and indexing
 rules.
+
+### REVIEW.template.md replacements
+
+Copy the completed file to `REVIEW.md` at the root of the target repository. Replace every
+placeholder:
+
+- `{{PROJECT_NAME}}` — the name of the project.
+- `{{DOCUMENT_PATH}}` — one row for each document a review may need, with what it holds and a
+  condition that can be told from the change, such as "The change adds or moves a module". Add
+  a row for `docs/decisions.md` when the repository has one.
+- Every instructional placeholder — current information about this repository.
+
+Keep it short, and follow the [documentation standard](../standards/documentation.md) for what
+it holds. Do not copy rules from `AGENTS.md` or from the
+[review standard](../standards/automated-pull-request-review.md), and do not use it to lower a
+severity or to leave files out of the review.
 
 ### architecture.template.md replacements
 

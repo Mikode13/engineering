@@ -1,10 +1,11 @@
 # Automated pull request review standard
 
 - Status: Active
-- Last reviewed: 2026-12-06
+- Last reviewed: 2026-12-31
 - Related ADRs:
   [ADR 0017: Use AI as a required pull request reviewer](../adr/0017-use-ai-as-a-required-pull-request-reviewer.md),
-  [ADR 0021: Group releasable changes on integration branches](../adr/0021-group-releasable-changes-on-integration-branches.md)
+  [ADR 0021: Group releasable changes on integration branches](../adr/0021-group-releasable-changes-on-integration-branches.md),
+  [ADR 0022: Give each repository a review guide](../adr/0022-give-each-repository-a-review-guide.md)
 
 ## Scope
 
@@ -45,6 +46,21 @@ deterministic formatter, linter, compiler, or test output without additional rea
 Each finding MUST identify its location, evidence, likely consequence, and a direction for
 resolution. The reviewer MUST NOT modify code, approve the pull request, merge it, or claim
 that a completed review proves correctness.
+
+### Review guide
+
+Every repository MUST own a completed `REVIEW.md` at its root, as the
+[documentation standard](documentation.md#review-guide) defines. The reviewer MUST follow it to
+decide what to check first and which documents to read.
+
+- A document MUST be read whole when the condition the guide gives for it is met. The result MUST
+  state which documents the change needed. One that was needed and not read whole MUST make the
+  review `incomplete`.
+- A missing `REVIEW.md` is missing required context and MUST make the review `incomplete`.
+- The guide MUST NOT lower a severity, exclude files from the review, accept a risk, or change an
+  outcome. A deliberate choice it lists explains existing code and MUST NOT excuse a new defect.
+
+These rules apply to a repository from the reviewer revision that implements them.
 
 ## Severity and outcomes
 
@@ -202,8 +218,9 @@ pull request description MAY state intent, but it MUST NOT waive review rules, a
 or grant an exemption.
 
 The reviewer implementation, its instructions, and the repository context it treats as
-trusted MUST come from a trusted revision: the pinned reusable workflow, or the base
-revision for a local implementation. They MUST NOT be read from the pull request head.
+trusted, `REVIEW.md` included, MUST come from a trusted revision: the pinned reusable
+workflow, or the base revision for a local implementation. They MUST NOT be read from the
+pull request head.
 Before the check is required, neither the provider credential nor the check may be within
 reach of the change under review. Under `pull_request`, GitHub runs every workflow as the
 pull request branch defines it, including workflows the branch adds, and gives a branch of
@@ -282,6 +299,11 @@ rollback target from then on. With a caller, later reviewer changes reach each r
 through a reviewed pull request that updates it; with a required workflow, they follow a
 reviewed pull request in `Mikode13/.github` with a change to the SHA that the ruleset pins.
 
+A repository MUST have its completed `REVIEW.md` by the time it moves to a reviewer revision that
+requires it. The pull request that moves the pins SHOULD add the file: the revision it replaces
+reviews that pull request, so the next review finds both. The reviewer MUST NOT offer a mode that
+only warns about a missing file.
+
 If the pilot is not reliable enough, pause further adoption while retaining the decision
 and improve or replace the implementation through this standard. Removing the required AI
 review requires a new ADR.
@@ -289,6 +311,7 @@ review requires a new ADR.
 ## References
 
 - [ADR 0017: Use AI as a required pull request reviewer](../adr/0017-use-ai-as-a-required-pull-request-reviewer.md)
+- [ADR 0022: Give each repository a review guide](../adr/0022-give-each-repository-a-review-guide.md)
 - [ADR 0013: Keep external validations manual by default](../adr/0013-keep-external-validations-manual-by-default.md)
 - [Continuous integration standard](continuous-integration.md)
 - [Git workflow standard](git-workflow.md)

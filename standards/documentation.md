@@ -1,11 +1,12 @@
 # Documentation standard
 
 - Status: Active
-- Last reviewed: 2026-12-05
+- Last reviewed: 2026-12-31
 - Related ADRs:
   [ADR 0012: Use repository-owned documentation with central governance](../adr/0012-use-repository-owned-documentation-with-central-governance.md),
   [ADR 0018: Require project-owned architecture documentation](../adr/0018-require-project-owned-architecture-documentation.md),
-  [ADR 0020: Keep project learnings in the owning repository](../adr/0020-keep-project-learnings-in-the-owning-repository.md)
+  [ADR 0020: Keep project learnings in the owning repository](../adr/0020-keep-project-learnings-in-the-owning-repository.md),
+  [ADR 0022: Give each repository a review guide](../adr/0022-give-each-repository-a-review-guide.md)
 
 ## Scope
 
@@ -29,6 +30,7 @@ Documentation MUST have one authoritative owner:
 | Project purpose, usage, navigation, and supporting documentation              | The owning project's `README.md` and `docs/` |
 | Current project architecture                                                  | The owning project's `docs/architecture.md`  |
 | Agent-specific project context and instructions                               | The owning project's root `AGENTS.md`        |
+| What is particular to reviewing a project's changes                           | The owning project's root `REVIEW.md`        |
 | Effective licensing terms                                                     | The owning project's root `LICENSE`          |
 | Significant project-specific decisions                                        | The owning project's `docs/decisions.md`     |
 | What a project's own work taught it, with its evidence                        | The owning project's `docs/learnings.md`     |
@@ -50,6 +52,8 @@ initialization:
   instructions;
 - `docs/architecture.md` as the current source for project responsibilities, boundaries,
   dependencies, and contracts;
+- `REVIEW.md` as the guide for reviewing the repository's changes, when the automated review
+  runs on it;
 - `LICENSE` as the effective license included in repository history and distributed
   artifacts when applicable.
 
@@ -96,6 +100,26 @@ report a missing architecture document or a material contradiction between the d
 and the project as a blocking finding, using the architecture review skill when applicable.
 Minor wording drift or an omitted detail with no architectural consequence MUST NOT be
 promoted into a blocking finding merely because the document could be more complete.
+
+## Review guide
+
+`REVIEW.md` MUST tell a reviewer what is particular to reviewing the repository:
+
+- the parts where a mistake does most harm, and what to look for in them;
+- the documents a review may need, what each one holds, and a condition for reading it that can
+  be told from the change; and
+- the deliberate choices a reviewer could take for a defect, each with a link to the decision that
+  explains it, when there are any.
+
+`docs/architecture.md` MUST be listed as always read. A long document that only some changes need,
+such as `docs/decisions.md`, SHOULD have a narrower condition.
+
+The file MUST NOT repeat `AGENTS.md`, which the reviewer also receives, or the
+[review standard](automated-pull-request-review.md), which owns severities, outcomes and how the
+guide is applied. Instructions that any agent needs belong in `AGENTS.md`.
+
+A change that adds, moves or removes a document the guide lists, or that makes one of its
+statements false, MUST update it in the same pull request.
 
 ## Project decision records
 
@@ -161,9 +185,9 @@ matter.
 ## Central templates and GitHub defaults
 
 `Mikode13/engineering` MUST own the canonical reusable documentation templates, including
-the starting template for `docs/architecture.md`. A project MUST receive a completed local
-copy of every required project artifact and becomes the owner of that copy. A central
-template is not an effective substitute for the local document.
+the starting templates for `docs/architecture.md` and `REVIEW.md`. A project MUST receive a
+completed local copy of every required project artifact and becomes the owner of that copy. A
+central template is not an effective substitute for the local document.
 
 `Mikode13/.github` MAY provide GitHub-supported organization profile and community health
 defaults. A project MAY override an inherited default with a local file when its needs
@@ -180,6 +204,9 @@ New MiKode project repositories MUST start with completed `README.md`, `AGENTS.m
 accurate `docs/architecture.md` before the automated pull request review begins
 enforcing this requirement for them. Initial adoption MUST describe the current project
 instead of a future target or an unfilled template.
+
+A repository MUST add its completed `REVIEW.md` by the time it moves to a reviewer revision that
+requires it, or adds the reviewer for the first time.
 
 Repositories MUST add `docs/decisions.md` only when they have a significant
 project-specific decision to record, and `docs/learnings.md` only when they have a
@@ -201,6 +228,7 @@ rather than define an independent documentation policy.
 - [ADR 0012: Use repository-owned documentation with central governance](../adr/0012-use-repository-owned-documentation-with-central-governance.md)
 - [ADR 0018: Require project-owned architecture documentation](../adr/0018-require-project-owned-architecture-documentation.md)
 - [ADR 0020: Keep project learnings in the owning repository](../adr/0020-keep-project-learnings-in-the-owning-repository.md)
+- [ADR 0022: Give each repository a review guide](../adr/0022-give-each-repository-a-review-guide.md)
 - [Learnings](../learnings/README.md)
 - [Automated pull request review standard](automated-pull-request-review.md)
 - [Licensing standard](licensing.md)
