@@ -120,7 +120,9 @@ an issue, a `SUGGESTION` once read.
 ### 21. The bot never resolves a conversation
 
 Resolving suggestions automatically hid them from the person who had to see them. Closed
-conversations stay as documentation.
+conversations stay as documentation. This held during the pilot; since
+[ADR 0023](../adr/0023-let-the-reviewer-resolve-fixed-conversations.md) the reviewer resolves a
+finding that the files show as fixed, because of [learning 33](#33-a-looks-fixed-answer-is-reliable).
 
 ### 22. Fixing every suggestion creates a loop
 
@@ -188,3 +190,34 @@ One summary is updated in place on every review. Each review that opens conversa
 fixed body such as "AI review of `<sha>`: N new comments", and replies or rechecks appear as
 reviews with an empty body. A reader who looks at the timeline instead of the summary can take the
 fixed lines for stale state. Evidence: Mikode13/slop-lab#21.
+
+## Rechecking what was reported
+
+### 33. A "looks fixed" answer is reliable
+
+On 2027-01-01 the reviewer's conversations in `harness`, `harness-cli`, `harness-docs`,
+`harness-api` and `.github` were examined: 366 in 79 pull requests. It had answered 304 with "Looks
+fixed": 207 suggestions, 96 `SHOULD FIX` and one `BLOCKER`.
+
+- No later review of the same pull request contradicted one of them, and a person had resolved 302.
+- Each of 24 chosen at random, 16 of them `SHOULD FIX`, matched the change between the commit that
+  was reported and the one that was called fixed.
+- Three answers said that something related was still open. It got its own conversation in two, and
+  was a documented limit in the third.
+- At least four answers rested on the pull request description instead of the files. In
+  Mikode13/harness-docs#3 the description said that the maintainer had confirmed a rule, which the
+  reviewer could not check.
+
+One `BLOCKER` is too few to say anything about blockers alone, and later reviews come from the same
+reviewer, so they can share its mistakes. Enforced in the
+[review standard](../standards/automated-pull-request-review.md#resolving-fixed-findings).
+
+### 34. Resolving a conversation needs permission to write contents
+
+Several projects report that a workflow token with `pull-requests: write` gets "Resource not
+accessible by integration" when it resolves a review conversation, and that adding `contents: write`
+solves it. MiKode has not run it yet. The reviewer already reopened a conversation with
+`pull-requests: write` alone in its code, and no pull request ever reached that path, so its tests
+with a fake API could not show whether GitHub allows it. Evidence:
+[GitHub community discussion 204269](https://github.com/orgs/community/discussions/204269) and
+[internetarchive/openlibrary#14543](https://github.com/internetarchive/openlibrary/pull/14543).

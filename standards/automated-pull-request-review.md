@@ -1,11 +1,12 @@
 # Automated pull request review standard
 
 - Status: Active
-- Last reviewed: 2026-12-31
+- Last reviewed: 2027-01-01
 - Related ADRs:
   [ADR 0017: Use AI as a required pull request reviewer](../adr/0017-use-ai-as-a-required-pull-request-reviewer.md),
   [ADR 0021: Group releasable changes on integration branches](../adr/0021-group-releasable-changes-on-integration-branches.md),
-  [ADR 0022: Give each repository a review guide](../adr/0022-give-each-repository-a-review-guide.md)
+  [ADR 0022: Give each repository a review guide](../adr/0022-give-each-repository-a-review-guide.md),
+  [ADR 0023: Let the reviewer resolve fixed conversations](../adr/0023-let-the-reviewer-resolve-fixed-conversations.md)
 
 ## Scope
 
@@ -93,9 +94,10 @@ The execution reports exactly one outcome:
 Only a `BLOCKER` fails `AI Review / required`, whatever its origin. The check MUST fail for
 `blocked` and `incomplete`, and MUST succeed for the other outcomes of a review completed for
 the current head commit. Findings of the change below `BLOCKER` hold the merge only through
-their conversations, which a person resolves as [Publication](#publication) requires. Provider
-errors, exhausted quota, timeouts, invalid structured output, missing required context, and
-budget enforcement MUST produce `incomplete`, never `clean`.
+their conversations, which are resolved as [Publication](#publication) and
+[Resolving fixed findings](#resolving-fixed-findings) require. Provider errors, exhausted quota,
+timeouts, invalid structured output, missing required context, and budget enforcement MUST
+produce `incomplete`, never `clean`.
 
 ### Publication
 
@@ -109,27 +111,57 @@ appear in the review summary with its severity, title, and location, so that a m
 triage it.
 
 The repository ruleset MUST require that review conversations are resolved, so every
-conversation holds the merge until a person reads and resolves it. Each comment MUST say what
+conversation holds the merge until it is resolved, by a person or as
+[Resolving fixed findings](#resolving-fixed-findings) allows. Each comment MUST say what
 resolving it takes. A `SHOULD FIX` conversation MUST be resolved only after a correction in the
 code or with a link to an issue that tracks it. A `SUGGESTION` conversation MAY be resolved once
-read, with or without a change. The implementation MUST NOT resolve or delete a conversation,
-and MUST NOT reopen one except once, when a later review finds a resolved suggestion's defect at
-a higher severity.
+read, with or without a change. The implementation MUST NOT delete a conversation, and MUST NOT
+resolve or reopen one except as that section states.
 
 Each pull request has one review summary, which every later review MUST update in place rather
-than add another. It MUST state the outcome and name each `BLOCKER` with its location, and it
-SHOULD NOT repeat reasoning already published in a comment.
+than add another. It MUST state the outcome, name each `BLOCKER` with its location, and list
+the conversations that the implementation resolved, and it SHOULD NOT repeat reasoning already
+published in a comment.
 
 ### Later reviews
 
 Every review covers the whole pull request, from its base to the current head commit. A later
 review MUST recheck every finding that earlier reviews of the same pull request published, open
-or resolved, and report each one as present, fixed, or undetermined. A finding the reviewer does
-not discover again MUST NOT be treated as fixed. A present finding MUST NOT be published a second
-time, and a fixed one MAY be answered in its conversation for a person to resolve. An earlier
-finding that cannot be decided produces `incomplete` when its severity is `BLOCKER` or was never
-classified, because it may still describe blocking harm. Whether a person resolved a
-conversation is not evidence about the code and MUST NOT be given to the reviewer as such.
+or resolved, and report each one as present, fixed, or undetermined. A finding the reviewer
+does not discover again MUST NOT be treated as fixed. A present finding MUST NOT be published a
+second time, and a fixed one MUST be handled as [Resolving fixed
+findings](#resolving-fixed-findings) requires. An earlier finding that cannot be decided
+produces `incomplete` when its severity is `BLOCKER` or was never classified, because it may
+still describe blocking harm. Whether a conversation was resolved, by a person or by the
+implementation, is not evidence about the code and MUST NOT be given to the reviewer as such.
+
+### Resolving fixed findings
+
+A finding is fixed when nothing of its defect is left at the reviewed head commit. One that is
+fixed only in part is present. For each fixed finding the reviewer MUST say whether the files at
+that commit are enough to see it, or whether it also depends on what somebody wrote outside them,
+such as the pull request description, an issue, or a reply.
+
+The implementation MUST resolve the conversation of a fixed finding when all of these hold, and
+MUST NOT resolve any other:
+
+- the review that decided it is valid and not `incomplete`;
+- the files at the reviewed head commit are enough to see the fix;
+- that commit is still the head of the pull request; and
+- the implementation opened the conversation.
+
+It MUST first answer in the conversation with the commit and what removed the defect. A fixed
+finding that depends on a statement MAY be answered the same way, and its conversation stays open
+for a person. Failing to resolve a conversation MUST NOT change the outcome of the review: the
+conversation stays open for a person.
+
+When a later review finds the defect again in a conversation that the implementation resolved, the
+implementation MUST reopen it with an answer that says why. It MUST NOT reopen one that a person
+resolved, except once, when a later review finds a resolved suggestion's defect at a higher
+severity.
+
+These rules apply to a repository from the reviewer revision that implements them. Until then, only
+a person resolves a conversation.
 
 ## Execution order and efficiency
 
@@ -241,6 +273,12 @@ provider credentials or a privileged GitHub token. Publication MUST use the mini
 permissions required to write the check and review result. A privileged workflow MUST NOT
 consume untrusted artifacts produced by pull request execution.
 
+GitHub requires `contents: write` to resolve or reopen a conversation. The implementation MUST use
+that permission only in a job that does nothing else. That job MUST NOT receive the provider
+credential or check out or execute content of the pull request. It MUST receive only which
+conversations to resolve or reopen, and MUST verify that each one is the implementation's own and
+belongs to the reviewed pull request.
+
 The reusable workflow and every third-party action MUST be pinned to reviewed immutable
 revisions. Logs and summaries MUST NOT contain provider credentials or unrelated repository
 secrets.
@@ -312,6 +350,7 @@ review requires a new ADR.
 
 - [ADR 0017: Use AI as a required pull request reviewer](../adr/0017-use-ai-as-a-required-pull-request-reviewer.md)
 - [ADR 0022: Give each repository a review guide](../adr/0022-give-each-repository-a-review-guide.md)
+- [ADR 0023: Let the reviewer resolve fixed conversations](../adr/0023-let-the-reviewer-resolve-fixed-conversations.md)
 - [ADR 0013: Keep external validations manual by default](../adr/0013-keep-external-validations-manual-by-default.md)
 - [Continuous integration standard](continuous-integration.md)
 - [Git workflow standard](git-workflow.md)
